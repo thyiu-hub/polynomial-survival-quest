@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival Quest Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --neon-green: #54e346;
+            --neon-orange: #ff9f43;
+            --dark-bg: #1e272e;
+            --panel-bg: #2c3e50;
+            --text-color: #ecf0f1;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(84, 227, 70, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 159, 67, 0.1) 0%, transparent 20%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            min-height: 600px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 4px solid #000;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            background: #000;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--neon-orange);
+        }
+        .header h1 {
+            font-family: 'VT323', monospace;
+            color: var(--neon-orange);
+            margin: 0;
+            font-size: 32px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* CONTENT AREAS */
+        .stage {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stage.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ELEMENTS */
+        .big-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: var(--neon-green);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        h2 {
+            font-family: 'VT323', monospace;
+            font-size: 36px;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        p { font-size: 18px; line-height: 1.6; }
+
+        .btn {
+            background: var(--neon-orange);
+            color: #000;
+            border: 3px solid #000;
+            padding: 15px 40px;
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 10px;
+            margin-top: 20px;
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .btn-green { background: var(--neon-green); }
+
+        /* INPUTS */
+        input[type="number"], input[type="text"] {
+            background: #fff;
+            border: 3px solid #000;
+            padding: 15px;
+            font-size: 20px;
+            width: 200px;
+            text-align: center;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+        }
+
+        /* MATH DISPLAY */
+        .math-display {
+            background: rgba(0,0,0,0.3);
+            border: 2px dashed rgba(255,255,255,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 24px;
+            width: 100%;
+        }
+
+        /* FEEDBACK */
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+        .error { color: #ff6b6b; }
+        .success { color: var(--neon-green); }
+
+        /* MENTI BOX */
+        .menti-box {
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #000;
+            margin-top: 20px;
+        }
+        .menti-box img {
+            width: 150px;
+            height: 150px;
+        }
+        .menti-link {
+            display: block;
+            margin-top: 10px;
+            color: #000;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>SURVIVAL QUEST OS v2.0</h1>
+    </div>
+
+    <!-- STAGE 0: START -->
+    <div id="stage-start" class="stage active">
+        <i class="fa-solid fa-users-viewfinder big-icon" style="color: #fff;"></i>
+        <h2>INITIALIZE SQUAD</h2>
+        <p>Welcome, Explorer. The system will now assign you to a containment sector.</p>
+        <button class="btn" onclick="assignSquad()">GET SQUAD ASSIGNMENT</button>
+    </div>
+
+    <!-- STAGE 1: GAME 1 (ROOT FINDING) -->
+    <div id="stage-game1" class="stage">
+        <div id="squad-badge" style="background: #000; color: var(--neon-green); padding: 5px 15px; border-radius: 20px; font-family: 'VT323'; font-size: 20px; margin-bottom: 10px;">
+            SQUAD ALPHA
+        </div>
+        <h2>LEVEL 1: THE LOCK</h2>
+        <p>Find the key ($x$) that makes the Remainder = 0.</p>
+        
+        <div id="poly-display-1" class="math-display">
+            <!-- Polynomial inserted via JS -->
+        </div>
+
+        <input type="number" id="input-game1" placeholder="Enter x value">
+        <button class="btn btn-green" onclick="checkGame1()">TEST KEY</button>
+        <div id="feedback-game1" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 2: MENTI 1 -->
+    <div id="stage-menti1" class="stage">
+        <i class="fa-solid fa-door-open big-icon"></i>
+        <h2>DOOR UNLOCKED!</h2>
+        <p>Great work. Before proceeding to the ship, report your findings.</p>
+        
+        <div class="menti-box">
+            <!-- QR Code for Menti 1 -->
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://www.menti.com/aldtjo43prjb" alt="Menti QR">
+            <a href="https://www.menti.com/aldtjo43prjb" target="_blank" class="menti-link">Tap to Open Menti 1</a>
+        </div>
+
+        <button class="btn" onclick="goToGame2()">PROCEED TO LEVEL 2 >></button>
+    </div>
+
+    <!-- STAGE 3: GAME 2 (DIVISION) -->
+    <div id="stage-game2" class="stage">
+        <h2>LEVEL 2: THE SHIP</h2>
+        <p>Perform Polynomial Division to find the quadratic engine code.</p>
+        <p style="font-size: 16px; color: #aaa;">Divide your polynomial by <span id="factor-display" style="color:#fff;">(x - ?)</span></p>
+
+        <div class="math-display">
+            Result format: x² + bx + c
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+            <span style="font-size: 24px; font-family: 'Times New Roman';">x² + </span>
+            <input type="number" id="input-b" style="width: 70px;" placeholder="b">
+            <span style="font-size: 24px; font-family: 'Times New Roman';">x + </span>
+            <input type="number" id="input-c" style="width: 70px;" placeholder="c">
+        </div>
+
+        <button class="btn btn-green" onclick="checkGame2()">VERIFY ENGINE CODE</button>
+        <div id="feedback-game2" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 4: MENTI 2 (FINAL) -->
+    <div id="stage-menti2" class="stage">
+        <i class="fa-solid fa-rocket big-icon" style="color: var(--neon-orange);"></i>
+        <h2>MISSION COMPLETE</h2>
+        <p>Engines stabilized. You are ready for liftoff.</p>
+        
+        <div class="menti-box">
+            <p style="font-size: 14px; font-weight: bold;">FINAL REFLECTION</p>
+            <!-- Using same link as placeholder, can be changed -->
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://www.menti.com/aldtjo43prjb" alt="Menti QR">
+            <a href="https://www.menti.com/aldtjo43prjb" target="_blank" class="menti-link">Tap for Exit Ticket</a>
+        </div>
+        
+        <p style="margin-top: 20px; font-family: 'VT323'; font-size: 24px; color: var(--neon-green);">SYSTEM SHUTDOWN...</p>
+    </div>
+
+</div>
+
+<script>
+    // --- GAME DATA ---
+    const squadData = {
+        1: {
+            name: "SQUAD 1 (Alpha)",
+            polyHTML: "f(x) = x³ - 4x² - 7x + 10",
+            roots: [1, -2, 5],
+            correctQuadratic: { b: -3, c: -10 } // When divided by (x-1)
+        },
+        2: {
+            name: "SQUAD 2 (Beta)",
+            polyHTML: "f(x) = x³ - 4x² - 3x + 18",
+            roots: [3, -2], // -2 is a double root effectively in simplified check context, or 3.
+            // Let's assume standard key for Door 2 is x=3 based on typical classroom flow
+            correctQuadratic: { b: -1, c: -6 } // When divided by (x-3)
+        },
+        3: {
+            name: "SQUAD 3 (Gamma)",
+            polyHTML: "f(x) = x³ + 5x² - 2x - 24",
+            roots: [2, -3, -4],
+            correctQuadratic: { b: 7, c: 12 } // When divided by (x-2)
+        }
+    };
+
+    let currentSquadId = 1;
+    let foundKey = 0; // Stores the key they used in Game 1 to use in Game 2 text
+
+    // --- NAVIGATION FUNCTIONS ---
+    function showStage(stageId) {
+        document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+        document.getElementById(stageId).classList.add('active');
+    }
+
+    // --- LOGIC ---
+
+    function assignSquad() {
+        // Random 1-3
+        currentSquadId = Math.floor(Math.random() * 3) + 1;
+        
+        // Setup UI for Game 1
+        const data = squadData[currentSquadId];
+        document.getElementById('squad-badge').innerText = data.name;
+        document.getElementById('poly-display-1').innerText = data.polyHTML;
+        
+        showStage('stage-game1');
+    }
+
+    function checkGame1() {
+        const input = parseFloat(document.getElementById('input-game1').value);
+        const feedback = document.getElementById('feedback-game1');
+        const data = squadData[currentSquadId];
+
+        if (isNaN(input)) {
+            feedback.innerHTML = "<span class='error'>ENTER A NUMBER</span>";
+            return;
+        }
+
+        // Check if input is one of the valid roots
+        if (data.roots.includes(input)) {
+            feedback.innerHTML = "<span class='success'>ACCESS GRANTED. REMAINDER = 0</span>";
+            foundKey = input;
+            
+            // For Game 2 Setup: We need to know WHICH factor to display. 
+            // To simplify the logic for this demo, we will guide them to divide by specific standard factors 
+            // derived from the 'canonical' first root usually taught for these problems.
+            // Door 1 -> divide by (x-1), Door 2 -> (x-3), Door 3 -> (x-2).
+            // If they found a different root, we can adapt, but let's standardize for the 'Game 2' text.
+            
+            let factorText = "";
+            if(currentSquadId === 1) factorText = "(x - 1)";
+            if(currentSquadId === 2) factorText = "(x - 3)";
+            if(currentSquadId === 3) factorText = "(x - 2)";
+            
+            document.getElementById('factor-display').innerText = factorText;
+
+            setTimeout(() => {
+                showStage('stage-menti1');
+            }, 1500);
+        } else {
+            // Calculate actual remainder for realism
+            let r = 0;
+            let x = input;
+            if (currentSquadId === 1) r = (x*x*x) - 4*(x*x) - 7*x + 10;
+            if (currentSquadId === 2) r = (x*x*x) - 4*(x*x) - 3*x + 18;
+            if (currentSquadId === 3) r = (x*x*x) + 5*(x*x) - 2*x - 24;
+            
+            feedback.innerHTML = `<span class='error'>ACCESS DENIED. REMAINDER = ${r}</span>`;
+        }
+    }
+
+    function goToGame2() {
+        showStage('stage-game2');
+    }
+
+    function checkGame2() {
+        const b = parseFloat(document.getElementById('input-b').value);
+        const c = parseFloat(document.getElementById('input-c').value);
+        const feedback = document.getElementById('feedback-game2');
+        const data = squadData[currentSquadId];
+
+        if (isNaN(b) || isNaN(c)) {
+            feedback.innerHTML = "<span class='error'>FILL ALL FIELDS</span>";
+            return;
+        }
+
+        if (b === data.correctQuadratic.b && c === data.correctQuadratic.c) {
+            feedback.innerHTML = "<span class='success'>ENGINE CODE VERIFIED.</span>";
+            setTimeout(() => {
+                showStage('stage-menti2');
+            }, 1500);
+        } else {
+            feedback.innerHTML = "<span class='error'>SYSTEM FAILURE. CHECK DIVISION.</span>";
+        }
+    }
+
+</script>
+
+</body>
+</html>
